@@ -4,11 +4,8 @@ FROM alleninstituteforai/olmocr:latest-with-model
 # Install API dependencies
 RUN uv pip install --system --no-cache fastapi uvicorn[standard] python-multipart pyyaml
 
-# Copy the API module into the installed olmocr package
-COPY olmocr/api.py /tmp/api.py
-RUN OLMOCR_PATH=$(python -c "import olmocr; print(olmocr.__path__[0])") && \
-    cp /tmp/api.py "$OLMOCR_PATH/api.py" && \
-    rm /tmp/api.py
+# Copy the API server script
+COPY olmocr/api.py /app/api.py
 
 # Configuration via environment variables
 ENV OLMOCR_SERVER="https://api.deepinfra.com/v1/openai"
@@ -20,5 +17,6 @@ EXPOSE 8000
 
 WORKDIR /app
 
-ENTRYPOINT ["python", "-m", "olmocr.api"]
-CMD ["--host", "0.0.0.0", "--port", "8000"]
+# Override the base image's bash entrypoint
+ENTRYPOINT ["python", "-m", "uvicorn"]
+CMD ["api:app", "--host", "0.0.0.0", "--port", "8000"]
