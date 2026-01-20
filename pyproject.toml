@@ -117,6 +117,12 @@ elo = [
     "matplotlib"
 ]
 
+api = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+]
+
 [tool.setuptools.packages.find]
 exclude = [
     "*.tests",
